@@ -19,7 +19,6 @@ import {
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
-import NavUser from '@/components/NavUser.vue';
 import {
     Sidebar,
     SidebarContent,
@@ -62,7 +61,7 @@ const mainNavItems = computed<NavItem[]>(() => {
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar collapsible="icon" variant="sidebar">
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
@@ -80,10 +79,9 @@ const mainNavItems = computed<NavItem[]>(() => {
         </SidebarContent>
 
         <SidebarFooter>
-            <p class="px-3 pb-2 text-xs font-semibold text-sidebar-foreground">
+            <p class="px-3 pb-2 text-xs font-semibold text-white/70 group-data-[collapsible=icon]:hidden">
                 DepEd · SDO Taguig City and Pateros
             </p>
-            <NavUser />
         </SidebarFooter>
     </Sidebar>
     <slot />

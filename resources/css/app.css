@@ -87,14 +87,14 @@
     --chart-4: #ee9422;
     --chart-5: #e0413a;
     --radius: 0.625rem;
-    --sidebar: #1fc0da;
-    --sidebar-foreground: #0a2a4a;
-    --sidebar-primary: #0a2a4a;
+    --sidebar: #012955;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #1b94e6;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #0a2a4a;
+    --sidebar-accent: #1b94e6;
     --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #0a2a4a33;
-    --sidebar-ring: #0a5c9e;
+    --sidebar-border: #ffffff22;
+    --sidebar-ring: #38a8f0;
 }
 
 .dark {
@@ -122,14 +122,22 @@
     --chart-3: #f2c230;
     --chart-4: #ee9422;
     --chart-5: #e0413a;
-    --sidebar: #1fc0da;
-    --sidebar-foreground: #0a2a4a;
-    --sidebar-primary: #0a2a4a;
+    --sidebar: #012955;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #1b94e6;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #0a2a4a;
+    --sidebar-accent: #1b94e6;
     --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #0a2a4a33;
-    --sidebar-ring: #0a5c9e;
+    --sidebar-border: #ffffff22;
+    --sidebar-ring: #38a8f0;
+}
+
+[data-sidebar='sidebar'] {
+    background-color: #012955;
+    background-image:
+        radial-gradient(130% 36% at 18% 112%, #1676dc 0%, rgba(10, 86, 196, 0.45) 38%, transparent 68%),
+        radial-gradient(80% 22% at 78% 108%, rgba(56, 168, 240, 0.55) 0%, transparent 72%),
+        linear-gradient(180deg, #0c74d4 0%, #0a5eae 10%, #08498f 22%, #04356e 38%, #012955 56%, #01264f 74%, #063a78 88%, #0a56c4 100%);
 }
 
 @layer base {
