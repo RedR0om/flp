@@ -34,10 +34,13 @@ ENV APP_KEY=${APP_KEY} \
     APP_ENV=production \
     COMPOSER_ALLOW_SUPERUSER=1
 
-RUN if [ -z "$APP_KEY" ]; then export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"; fi \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && if [ -z "$APP_KEY" ]; then export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"; fi \
+    && printf 'APP_NAME="%s"\nAPP_ENV=production\nAPP_KEY=%s\nDB_CONNECTION=sqlite\nDB_DATABASE=:memory:\n' "$APP_NAME" "$APP_KEY" > .env \
     && php artisan package:discover --ansi \
+    && php artisan wayfinder:generate --with-form --skip-database --no-interaction \
     && npm run build \
-    && rm -rf node_modules \
+    && rm -rf node_modules .env \
     && chmod +x docker/start.sh \
     && chown -R www-data:www-data storage bootstrap/cache
 
