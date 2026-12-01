@@ -95,6 +95,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             return $this->cluster_id !== null && $this->cluster_id === $school->cluster_id;
         }
 
+        if ($this->hasRole(Roles::TEACHER)) {
+            return $this->school_id !== null && $this->school_id === $school->id;
+        }
+
         return false;
     }
 

@@ -20,6 +20,7 @@ use Spatie\Permission\Models\Role;
  * - head.silangan@flp.test — Magdalena G. Centeno, Cluster 6
  * - focal.cluster6@flp.test — FLP focal, Cluster 6
  * - oic.cluster1@flp.test — John Keeneth Ferrera, Cluster 1
+ * - teacher.silangan@flp.test — teacher, Silangan Elem. Sch.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -87,6 +88,8 @@ class DatabaseSeeder extends Seeder
 
         $silangan = School::query()->where('name', 'Silangan Elem. Sch.')->firstOrFail();
         $this->account($silangan->head_name, 'head.silangan@flp.test', Roles::SCHOOL_HEAD, $silangan->cluster_id, $silangan->id);
+        $silangan->sections()->firstOrCreate(['name' => 'Grade 6 - Rizal']);
+        $this->account('Silangan Teacher', 'teacher.silangan@flp.test', Roles::TEACHER, $silangan->cluster_id, $silangan->id);
         $this->account('Cluster 6 FLP Focal', 'focal.cluster6@flp.test', Roles::FLP_FOCAL, $clusterSix->id);
 
         $clusterOne = $clusters[1];

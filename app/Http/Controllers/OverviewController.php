@@ -7,6 +7,7 @@ use App\Models\Cluster;
 use App\Models\ReachSnapshot;
 use App\Models\User;
 use App\Support\Monitoring;
+use App\Support\Roles;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,6 +18,10 @@ class OverviewController extends Controller
     {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
+
+        if ($user->hasRole(Roles::TEACHER)) {
+            return app(TeacherController::class)->overview($request);
+        }
 
         $clusterNumber = $user->seesEverySchool() ? $this->clusterNumber($request) : null;
         $schools = Monitoring::schools($user, $clusterNumber);

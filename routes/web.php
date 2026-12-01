@@ -11,9 +11,11 @@ use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SchoolReportController;
 use App\Http\Controllers\SchoolStatusController;
 use App\Http\Controllers\SectionController;
+use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TechnicalAssistanceController;
 use App\Http\Controllers\UserAccountController;
 use App\Http\Controllers\ValidationController;
+use App\Http\Middleware\RestrictTeacherAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,7 +24,7 @@ Route::get('/', function () {
         : redirect()->route('login');
 })->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', RestrictTeacherAccess::class])->group(function () {
     Route::get('dashboard', OverviewController::class)->name('dashboard');
     Route::get('events', [ContinuityController::class, 'events'])->name('events.index');
     Route::get('master-data', [ContinuityController::class, 'masterData'])->name('master-data.index');
@@ -63,6 +65,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('hazards/apply', [HazardController::class, 'apply'])->name('hazards.apply');
 
     Route::get('about', AboutController::class)->name('about');
+
+    Route::get('classroom-contribution', [TeacherController::class, 'index'])->name('classroom-contributions.index');
+    Route::post('classroom-contribution', [TeacherController::class, 'store'])->name('classroom-contributions.store');
 
     Route::get('users', [UserAccountController::class, 'index'])->name('users.index');
     Route::post('users', [UserAccountController::class, 'store'])->name('users.store');

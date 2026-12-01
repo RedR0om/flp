@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveUserAccountRequest;
 use App\Models\Cluster;
+use App\Models\School;
 use App\Models\User;
 use App\Support\ActivityLog;
 use App\Support\Roles;
@@ -20,7 +21,7 @@ class UserAccountController extends Controller
         $this->ensureAdmin($request);
 
         $accounts = User::query()
-            ->with(['roles', 'cluster'])
+            ->with(['roles', 'cluster', 'school'])
             ->orderBy('name')
             ->get()
             ->map(fn (User $user) => [
@@ -31,6 +32,8 @@ class UserAccountController extends Controller
                 'role_label' => Roles::label((string) $user->roles->first()?->name),
                 'cluster_id' => $user->cluster_id,
                 'cluster_label' => $user->cluster ? 'Cluster '.$user->cluster->number : null,
+                'school_id' => $user->school_id,
+                'school_label' => $user->school?->name,
             ]);
 
         return Inertia::render('Users', [
@@ -39,25 +42,34 @@ class UserAccountController extends Controller
                 'value' => $role,
                 'label' => Roles::label($role),
                 'needs_cluster' => in_array($role, Roles::CLUSTER_EDITORS, true),
+                'needs_school' => $role === Roles::TEACHER,
             ])->values(),
             'clusters' => Cluster::query()->orderBy('number')->get(['id', 'number']),
+            'schools' => School::query()->with('cluster')->orderBy('name')->get()->map(fn (School $school) => [
+                'id' => $school->id,
+                'name' => $school->name,
+                'cluster_number' => $school->cluster->number,
+            ])->values(),
         ]);
     }
 
     public function store(SaveUserAccountRequest $request): RedirectResponse
     {
+        $placement = $this->placement($request);
+
         $account = User::query()->create([
             'name' => $request->string('name')->trim()->toString(),
             'email' => $request->string('email')->trim()->toString(),
             'password' => $request->string('password')->toString(),
-            'cluster_id' => $this->clusterId($request),
+            'cluster_id' => $placement['cluster_id'],
+            'school_id' => $placement['school_id'],
         ]);
 
         $account->markEmailAsVerified();
 
         $account->assignRole($request->string('role')->toString());
 
-        ActivityLog::record($request->user(), null, $account->cluster_id, 'Account created', $account->email);
+        ActivityLog::record($request->user(), $account->school_id, $account->cluster_id, 'Account created', $account->email);
 
         return back();
     }
@@ -65,6 +77,7 @@ class UserAccountController extends Controller
     public function update(SaveUserAccountRequest $request, User $user): RedirectResponse
     {
         $role = $request->string('role')->toString();
+        $wasTeacher = $user->hasRole(Roles::TEACHER);
 
         if ($request->user()?->is($user) && $role !== Roles::DIVISION_ADMIN) {
             throw ValidationException::withMessages([
@@ -72,10 +85,13 @@ class UserAccountController extends Controller
             ]);
         }
 
+        $placement = $this->placement($request);
+
         $user->fill([
             'name' => $request->string('name')->trim()->toString(),
             'email' => $request->string('email')->trim()->toString(),
-            'cluster_id' => $this->clusterId($request),
+            'cluster_id' => $placement['cluster_id'],
+            'school_id' => $role === Roles::TEACHER ? $placement['school_id'] : ($wasTeacher ? null : $user->school_id),
         ]);
 
         if ($request->filled('password')) {
@@ -109,12 +125,27 @@ class UserAccountController extends Controller
         abort_unless($request->user() instanceof User && $request->user()->hasRole(Roles::DIVISION_ADMIN), 403);
     }
 
-    private function clusterId(SaveUserAccountRequest $request): ?int
+    /**
+     * @return array{cluster_id: int|null, school_id: int|null}
+     */
+    private function placement(SaveUserAccountRequest $request): array
     {
-        if (! in_array($request->string('role')->toString(), Roles::CLUSTER_EDITORS, true)) {
-            return null;
+        if ($request->string('role')->toString() === Roles::TEACHER) {
+            $school = School::query()->findOrFail($request->integer('school_id'));
+
+            return [
+                'cluster_id' => $school->cluster_id,
+                'school_id' => $school->id,
+            ];
         }
 
-        return $request->integer('cluster_id');
+        if (! in_array($request->string('role')->toString(), Roles::CLUSTER_EDITORS, true)) {
+            return ['cluster_id' => null, 'school_id' => null];
+        }
+
+        return [
+            'cluster_id' => $request->integer('cluster_id'),
+            'school_id' => null,
+        ];
     }
 }

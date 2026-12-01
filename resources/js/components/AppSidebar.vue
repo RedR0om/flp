@@ -31,9 +31,17 @@ import {
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-const page = usePage<{ can: { manageUsers: boolean } }>();
+const page = usePage<{ can: { manageUsers: boolean; teacher: boolean } }>();
 
 const mainNavItems = computed<NavItem[]>(() => {
+    if (page.props.can.teacher) {
+        return [
+            { title: 'System overview', href: dashboard(), icon: House },
+            { title: 'Classroom contribution', href: '/classroom-contribution', icon: BookOpen },
+            { title: 'Notifications & Activity History', href: '/activity', icon: Bell },
+        ];
+    }
+
     const items: NavItem[] = [
         { title: 'Overview', href: dashboard(), icon: House },
         { title: 'FLP Events', href: '/events', icon: Calendar },

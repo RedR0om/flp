@@ -33,6 +33,7 @@ const roleLabels: Record<string, string> = {
     school_head: 'School head',
     flp_focal: 'FLP focal',
     oic: 'OIC',
+    teacher: 'Teacher',
 };
 
 const roleLabel = computed(() => {

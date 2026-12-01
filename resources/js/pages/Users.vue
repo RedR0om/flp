@@ -10,6 +10,13 @@ type RoleOption = {
     value: string;
     label: string;
     needs_cluster: boolean;
+    needs_school: boolean;
+};
+
+type SchoolOption = {
+    id: number;
+    name: string;
+    cluster_number: number;
 };
 
 type ClusterOption = {
@@ -25,12 +32,15 @@ type Account = {
     role_label: string;
     cluster_id: number | null;
     cluster_label: string | null;
+    school_id: number | null;
+    school_label: string | null;
 };
 
 const props = defineProps<{
     accounts: Account[];
     roles: RoleOption[];
     clusters: ClusterOption[];
+    schools: SchoolOption[];
 }>();
 
 defineOptions({
@@ -48,11 +58,14 @@ const form = useForm({
     email: '',
     role: '',
     cluster_id: '' as string | number,
+    school_id: '' as string | number,
     password: '',
     password_confirmation: '',
 });
 
-const needsCluster = computed(() => props.roles.find((role) => role.value === form.role)?.needs_cluster ?? false);
+const selectedRole = computed(() => props.roles.find((role) => role.value === form.role));
+const needsCluster = computed(() => selectedRole.value?.needs_cluster ?? false);
+const needsSchool = computed(() => selectedRole.value?.needs_school ?? false);
 const editingSelf = computed(() => editing.value?.id === page.props.auth.user.id);
 
 function openCreate() {
@@ -69,6 +82,7 @@ function openEdit(account: Account) {
     form.email = account.email;
     form.role = account.role ?? '';
     form.cluster_id = account.cluster_id ?? '';
+    form.school_id = account.school_id ?? '';
     form.password = '';
     form.password_confirmation = '';
     showForm.value = true;
@@ -112,7 +126,7 @@ function remove(account: Account) {
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-[#0a5c9e]">Users</h1>
                 <p class="text-sm text-[#5a6f86]">
-                    Create an account and choose the role. A cluster is required for a PSDS, school head, FLP focal, or OIC.
+                    Create an account and choose the role. A cluster is required for a PSDS, school head, FLP focal, or OIC. A teacher is assigned to one school.
                 </p>
             </div>
             <Button type="button" data-test="add-user" @click="showForm ? cancel() : openCreate()">
@@ -167,6 +181,22 @@ function remove(account: Account) {
                 </select>
                 <InputError :message="form.errors.cluster_id" />
             </div>
+            <div v-if="needsSchool" class="grid gap-1 md:col-span-2">
+                <Label for="user-school">School</Label>
+                <select
+                    id="user-school"
+                    v-model="form.school_id"
+                    required
+                    data-test="user-school"
+                    class="h-9 rounded-md border border-[#e6e0d3] bg-white px-3 text-sm"
+                >
+                    <option value="">Select school</option>
+                    <option v-for="school in schools" :key="school.id" :value="school.id">
+                        {{ school.name }} · Cluster {{ school.cluster_number }}
+                    </option>
+                </select>
+                <InputError :message="form.errors.school_id" />
+            </div>
             <div class="grid gap-1">
                 <Label for="user-password">Password</Label>
                 <Input
@@ -207,6 +237,7 @@ function remove(account: Account) {
                         <th class="px-3 py-3">Email</th>
                         <th class="px-3 py-3">Role</th>
                         <th class="px-3 py-3">Cluster</th>
+                        <th class="px-3 py-3">School</th>
                         <th class="px-3 py-3" />
                     </tr>
                 </thead>
@@ -216,6 +247,7 @@ function remove(account: Account) {
                         <td class="px-3 py-2.5">{{ account.email }}</td>
                         <td class="px-3 py-2.5">{{ account.role_label }}</td>
                         <td class="px-3 py-2.5">{{ account.cluster_label ?? '—' }}</td>
+                        <td class="px-3 py-2.5">{{ account.school_label ?? '—' }}</td>
                         <td class="px-3 py-2.5 text-right">
                             <div class="flex justify-end gap-2">
                                 <Button type="button" variant="outline" size="sm" :data-test="`edit-user-${account.id}`" @click="openEdit(account)">

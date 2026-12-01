@@ -20,6 +20,7 @@ class SaveUserAccountRequest extends FormRequest
     {
         $this->merge([
             'cluster_id' => $this->input('cluster_id') ?: null,
+            'school_id' => $this->input('school_id') ?: null,
             'password' => $this->input('password') ?: null,
         ]);
     }
@@ -40,6 +41,12 @@ class SaveUserAccountRequest extends FormRequest
                 'nullable',
                 'integer',
                 Rule::exists('clusters', 'id'),
+            ],
+            'school_id' => [
+                Rule::requiredIf(fn () => $this->input('role') === Roles::TEACHER),
+                'nullable',
+                'integer',
+                Rule::exists('schools', 'id'),
             ],
             'password' => [
                 $account === null ? 'required' : 'nullable',

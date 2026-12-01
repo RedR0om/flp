@@ -69,6 +69,10 @@ class School extends Model
             return $query->where('cluster_id', $user->cluster_id ?? 0);
         }
 
+        if ($user->hasRole(Roles::TEACHER)) {
+            return $query->whereKey($user->school_id ?? 0);
+        }
+
         return $query->whereKey(0);
     }
 
